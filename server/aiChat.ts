@@ -23,15 +23,15 @@ export class AiConfigurationError extends Error {
   }
 }
 
-const AI_MODEL = 'gemini-4-hydrogen';
+const AI_MODEL = 'gemini-3-flash-preview';
 
 // Fallback chain: the primary model can be saturated or quota-capped, so try
-// progressively lighter models before surfacing an error to the user.
+// progressively other models before surfacing an error to the user.
 const AI_MODEL_FALLBACKS = [
   AI_MODEL,
   'gemini-3.5-flash-lite',
-  'gemini-3-flash-preview',
   'gemini-3.1-flash-lite',
+  'gemini-4-hydrogen',
 ];
 
 function isTransientGeminiError(err: unknown): boolean {
@@ -39,7 +39,16 @@ function isTransientGeminiError(err: unknown): boolean {
     ? (err as { status: number }).status
     : 0;
   const message = err instanceof Error ? err.message : String(err);
-  return status === 408 || status === 429 || status >= 500 || /UNAVAILABLE|RESOURCE_EXHAUSTED/i.test(message);
+  const name = err instanceof Error ? err.name : '';
+  if (status === 408 || status === 429 || status >= 500) return true;
+  if (/UNAVAILABLE|RESOURCE_EXHAUSTED/i.test(message)) return true;
+  // Client-side timeout / abort: the model did not answer in time, so another
+  // model may still succeed.
+  return (
+    name === 'AbortError' ||
+    name === 'TimeoutError' ||
+    /abort|timed? ?out|ETIMEDOUT|ECONNRESET|fetch failed/i.test(message)
+  );
 }
 
 /**
@@ -67,7 +76,7 @@ export async function withGeminiTransientRetry<T>(
   operation: () => Promise<T>,
   options: { delaysMs?: number[] } = {}
 ): Promise<T> {
-  const delaysMs = options.delaysMs ?? [500, 1500];
+  const delaysMs = options.delaysMs ?? [200, 600];
   for (let attempt = 0; ; attempt += 1) {
     try {
       return await operation();
@@ -91,6 +100,12 @@ function createGeminiClient(): GoogleGenAI {
     httpOptions: {
       headers: {
         'User-Agent': 'aistudio-build',
+      },
+      // Cap each call so a saturated model cannot hang the request; the
+      // fallback chain below moves on to the next candidate instead.
+      timeout: Number(process.env.GEMINI_TIMEOUT_MS) || 20000,
+      retryOptions: {
+        attempts: 1,
       },
     },
   });

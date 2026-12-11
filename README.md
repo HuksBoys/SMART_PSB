@@ -224,6 +224,13 @@ Untuk pengembangan **lokal**, selain variabel database MySQL, cukup isi:
 
 Format penomoran mengikuti *Semantic Versioning* (`MAJOR.MINOR.PATCH`).
 
+### `[1.3.7]` — 2026-12-11
+**Diperbaiki**
+- Model utama asisten Dashboard diganti ke `gemini-3-flash-preview` (respons ~1.5 detik, tool calling stabil). Rantai fallback: `gemini-3-flash-preview` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-4-hydrogen`.
+- Menambahkan batas waktu per-request Gemini (`GEMINI_TIMEOUT_MS`, default 20 detik) dan menonaktifkan retry internal SDK, sehingga model yang jenuh langsung dilompati ke kandidat berikutnya.
+- Timeout dan *abort* kini diklasifikasikan sebagai error transient sehingga fallback tetap berjalan.
+- `vercel.json` kini mengatur `maxDuration` 60 detik untuk Function API, dan `.env.example` mendokumentasikan `GEMINI_TIMEOUT_MS`.
+
 ### `[1.3.6]` — 2026-12-11
 **Diperbaiki**
 - Menambahkan rantai fallback model Gemini pada asisten Dashboard: `gemini-4-hydrogen` → `gemini-3.5-flash-lite` → `gemini-3-flash-preview` → `gemini-3.1-flash-lite`. Model utama sering mengembalikan `503 UNAVAILABLE` (kapasitas tinggi) atau `429` (kuota project terkunci), sehingga assisten kini otomatis beralih ke model yang tersedia.

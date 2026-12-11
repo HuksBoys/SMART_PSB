@@ -27,7 +27,12 @@ const AI_MODEL = 'gemini-4-hydrogen';
 
 // Fallback chain: the primary model can be saturated or quota-capped, so try
 // progressively lighter models before surfacing an error to the user.
-const AI_MODEL_FALLBACKS = [AI_MODEL, 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+const AI_MODEL_FALLBACKS = [
+  AI_MODEL,
+  'gemini-3.5-flash-lite',
+  'gemini-3-flash-preview',
+  'gemini-3.1-flash-lite',
+];
 
 function isTransientGeminiError(err: unknown): boolean {
   const status = typeof (err as { status?: unknown })?.status === 'number'

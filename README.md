@@ -226,7 +226,7 @@ Format penomoran mengikuti *Semantic Versioning* (`MAJOR.MINOR.PATCH`).
 
 ### `[1.3.6]` — 2026-12-11
 **Diperbaiki**
-- Menambahkan rantai fallback model Gemini pada asistен Dashboard: `gemini-4-hydrogen` → `gemini-3.5-flash` → `gemini-3.1-flash-lite`. Model utama sering mengembalikan `503 UNAVAILABLE` (kapasitas tinggi) atau `429` (kuota project terkunci), sehingga assisten kini otomatis beralih ke model yang tersedia.
+- Menambahkan rantai fallback model Gemini pada asisten Dashboard: `gemini-4-hydrogen` → `gemini-3.5-flash-lite` → `gemini-3-flash-preview` → `gemini-3.1-flash-lite`. Model utama sering mengembalikan `503 UNAVAILABLE` (kapasitas tinggi) atau `429` (kuota project terkunci), sehingga assisten kini otomatis beralih ke model yang tersedia.
 - Error autentikasi `403` tetap gagal cepat tanpa berpindah model.
 
 ### `[1.3.5]` — 2026-12-11

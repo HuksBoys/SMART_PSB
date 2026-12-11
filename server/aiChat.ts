@@ -25,6 +25,29 @@ export class AiConfigurationError extends Error {
 
 const AI_MODEL = 'gemini-4-hydrogen';
 
+function isTransientGeminiError(err: unknown): boolean {
+  const status = typeof (err as { status?: unknown })?.status === 'number'
+    ? (err as { status: number }).status
+    : 0;
+  const message = err instanceof Error ? err.message : String(err);
+  return status === 408 || status === 429 || status >= 500 || /UNAVAILABLE|RESOURCE_EXHAUSTED/i.test(message);
+}
+
+export async function withGeminiTransientRetry<T>(
+  operation: () => Promise<T>,
+  options: { delaysMs?: number[] } = {}
+): Promise<T> {
+  const delaysMs = options.delaysMs ?? [500, 1500];
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await operation();
+    } catch (err) {
+      if (!isTransientGeminiError(err) || attempt >= delaysMs.length) throw err;
+      await new Promise<void>((resolve) => setTimeout(resolve, delaysMs[attempt]));
+    }
+  }
+}
+
 function createGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
@@ -355,11 +378,13 @@ ATURAN KETAT:
     tools: [{ functionDeclarations: READ_ONLY_TOOLS }],
   };
 
-  let response = await ai.models.generateContent({
-    model: AI_MODEL,
-    contents,
-    config,
-  });
+  let response = await withGeminiTransientRetry(() =>
+    ai.models.generateContent({
+      model: AI_MODEL,
+      contents,
+      config,
+    })
+  );
 
   // Execute up to 4 bounded read-only tool rounds
   for (let step = 0; step < 4; step += 1) {
@@ -390,11 +415,13 @@ ATURAN KETAT:
       parts: functionResponseParts,
     });
 
-    response = await ai.models.generateContent({
-      model: AI_MODEL,
-      contents,
-      config,
-    });
+    response = await withGeminiTransientRetry(() =>
+      ai.models.generateContent({
+        model: AI_MODEL,
+        contents,
+        config,
+      })
+    );
   }
 
   const reply = (response.text ?? '').trim();

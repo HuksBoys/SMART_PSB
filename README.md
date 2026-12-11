@@ -224,6 +224,11 @@ Untuk pengembangan **lokal**, selain variabel database MySQL, cukup isi:
 
 Format penomoran mengikuti *Semantic Versioning* (`MAJOR.MINOR.PATCH`).
 
+### `[1.3.5]` — 2026-12-11
+**Diperbaiki**
+- Menambahkan retry terbatas dengan *exponential backoff* (0.5 detik, 1.5 detik) untuk error Gemini transient `408`, `429`, dan `5xx` termasuk `503 UNAVAILABLE`. Error autentikasi/izin tidak diulang.
+- Menambahkan regression test untuk retry `503` dan penolakan retry `403`.
+
 ### `[1.3.4]` — 2026-12-11
 **Diperbaiki**
 - Menambahkan ekstensi `.js` pada import runtime `src/utils/smart.ts` ke `src/data/initialData.ts`. Dependency ini dipakai backend saat inisialisasi Vercel; tanpa ekstensi, Node ESM gagal menemukan `/var/task/src/data/initialData`.

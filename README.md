@@ -226,7 +226,7 @@ Format penomoran mengikuti *Semantic Versioning* (`MAJOR.MINOR.PATCH`).
 
 ### `[1.3.3]` — 2026-12-11
 **Diperbaiki**
-- Menghapus ketergantungan konfigurasi backend pada tipe `vite/client`, yang tidak tersedia saat Vercel mengompilasi Vercel Function secara terisolasi dan memicu `TS2688`. Deklarasi minimal `ImportMetaEnv` serta impor stylesheet dipindahkan ke `src/vite-env.d.ts`.
+- Menghapus daftar tipe eksplisit dari konfigurasi TypeScript serverless, sehingga compiler Function Vercel tidak lagi mewajibkan `vite/client` maupun `node` yang tidak tersedia dalam context compile terisolasi. Deklarasi minimal `ImportMetaEnv` serta impor stylesheet berada di `src/vite-env.d.ts`.
 - Menambahkan regression test `tests/vercel-types.test.ts` untuk memastikan konfigurasi TypeScript serverless tidak kembali mewajibkan paket tipe Vite.
 
 ### `[1.3.2]` — 2026-12-11

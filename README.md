@@ -224,6 +224,11 @@ Untuk pengembangan **lokal**, selain variabel database MySQL, cukup isi:
 
 Format penomoran mengikuti *Semantic Versioning* (`MAJOR.MINOR.PATCH`).
 
+### `[1.3.4]` — 2026-12-11
+**Diperbaiki**
+- Menambahkan ekstensi `.js` pada import runtime `src/utils/smart.ts` ke `src/data/initialData.ts`. Dependency ini dipakai backend saat inisialisasi Vercel; tanpa ekstensi, Node ESM gagal menemukan `/var/task/src/data/initialData`.
+- Memperluas regression test import ESM hingga modul runtime SMART dan dependensinya.
+
 ### `[1.3.3]` — 2026-12-11
 **Diperbaiki**
 - Menghapus daftar tipe eksplisit dari konfigurasi TypeScript serverless, sehingga compiler Function Vercel tidak lagi mewajibkan `vite/client` maupun `node` yang tidak tersedia dalam context compile terisolasi. Deklarasi minimal `ImportMetaEnv` serta impor stylesheet berada di `src/vite-env.d.ts`.

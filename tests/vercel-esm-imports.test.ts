@@ -11,6 +11,9 @@ const runtimeFiles = [
   'server/auth.ts',
   'server/db.ts',
   'server/smartRepo.ts',
+  'src/utils/smart.ts',
+  'src/data/initialData.ts',
+  'src/types/spk.ts',
 ];
 
 test('Vercel Node ESM runtime imports use emitted .js extensions', () => {

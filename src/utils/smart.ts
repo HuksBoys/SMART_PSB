@@ -1,4 +1,4 @@
-import { TOTAL_QUOTA } from '../data/initialData';
+import { TOTAL_QUOTA } from '../data/initialData.js';
 import type {
   BadgeTone,
   ClassGroup,

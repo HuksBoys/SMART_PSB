@@ -25,12 +25,37 @@ export class AiConfigurationError extends Error {
 
 const AI_MODEL = 'gemini-4-hydrogen';
 
+// Fallback chain: the primary model can be saturated or quota-capped, so try
+// progressively lighter models before surfacing an error to the user.
+const AI_MODEL_FALLBACKS = [AI_MODEL, 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+
 function isTransientGeminiError(err: unknown): boolean {
   const status = typeof (err as { status?: unknown })?.status === 'number'
     ? (err as { status: number }).status
     : 0;
   const message = err instanceof Error ? err.message : String(err);
   return status === 408 || status === 429 || status >= 500 || /UNAVAILABLE|RESOURCE_EXHAUSTED/i.test(message);
+}
+
+/**
+ * Runs `probe` against each candidate model in order and returns the first
+ * candidate that succeeds. Only transient failures (429/5xx) advance to the
+ * next candidate; auth failures (403) fail fast.
+ */
+export async function pickWorkingAiModel<T>(
+  probe: (model: string) => Promise<T>,
+  candidates: string[] = AI_MODEL_FALLBACKS
+): Promise<T> {
+  let lastError: unknown;
+  for (const candidate of candidates) {
+    try {
+      return await probe(candidate);
+    } catch (err) {
+      lastError = err;
+      if (!isTransientGeminiError(err)) throw err;
+    }
+  }
+  throw lastError;
 }
 
 export async function withGeminiTransientRetry<T>(
@@ -378,13 +403,19 @@ ATURAN KETAT:
     tools: [{ functionDeclarations: READ_ONLY_TOOLS }],
   };
 
-  let response = await withGeminiTransientRetry(() =>
+  const generate = (model: string) =>
     ai.models.generateContent({
-      model: AI_MODEL,
+      model,
       contents,
       config,
-    })
-  );
+    });
+
+  let activeModel = AI_MODEL;
+  let response = await pickWorkingAiModel(async (model) => {
+    const result = await withGeminiTransientRetry(() => generate(model));
+    activeModel = model;
+    return result;
+  });
 
   // Execute up to 4 bounded read-only tool rounds
   for (let step = 0; step < 4; step += 1) {
@@ -415,13 +446,7 @@ ATURAN KETAT:
       parts: functionResponseParts,
     });
 
-    response = await withGeminiTransientRetry(() =>
-      ai.models.generateContent({
-        model: AI_MODEL,
-        contents,
-        config,
-      })
-    );
+    response = await withGeminiTransientRetry(() => generate(activeModel));
   }
 
   const reply = (response.text ?? '').trim();

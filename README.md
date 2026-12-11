@@ -224,6 +224,11 @@ Untuk pengembangan **lokal**, selain variabel database MySQL, cukup isi:
 
 Format penomoran mengikuti *Semantic Versioning* (`MAJOR.MINOR.PATCH`).
 
+### `[1.3.6]` — 2026-12-11
+**Diperbaiki**
+- Menambahkan rantai fallback model Gemini pada asistен Dashboard: `gemini-4-hydrogen` → `gemini-3.5-flash` → `gemini-3.1-flash-lite`. Model utama sering mengembalikan `503 UNAVAILABLE` (kapasitas tinggi) atau `429` (kuota project terkunci), sehingga assisten kini otomatis beralih ke model yang tersedia.
+- Error autentikasi `403` tetap gagal cepat tanpa berpindah model.
+
 ### `[1.3.5]` — 2026-12-11
 **Diperbaiki**
 - Menambahkan retry terbatas dengan *exponential backoff* (0.5 detik, 1.5 detik) untuk error Gemini transient `408`, `429`, dan `5xx` termasuk `503 UNAVAILABLE`. Error autentikasi/izin tidak diulang.

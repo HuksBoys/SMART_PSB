@@ -1,5 +1,5 @@
 import express from 'express';
-import { createApiRouter } from '../server/apiRouter';
+import { createApiRouter } from '../server/apiRouter.js';
 
 const app = express();
 app.set('trust proxy', 1);

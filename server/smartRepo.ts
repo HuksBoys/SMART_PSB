@@ -5,7 +5,7 @@ import {
   INITIAL_NOTIFICATIONS,
   SCHOOL_NAME,
   TOTAL_QUOTA,
-} from '../src/data/initialData';
+} from '../src/data/initialData.js';
 import type {
   AppNotification,
   CohortStats,
@@ -18,7 +18,7 @@ import type {
   RouteId,
   StudentRecord,
   SubCriterion,
-} from '../src/types/spk';
+} from '../src/types/spk.js';
 import {
   computeAllStudents,
   computeCohortStats,
@@ -27,7 +27,7 @@ import {
   getNormalizedWeights,
   isDocumentsComplete,
   round1,
-} from '../src/utils/smart';
+} from '../src/utils/smart.js';
 
 declare global {
   var __spkStudentScoresEnsured: boolean | undefined;

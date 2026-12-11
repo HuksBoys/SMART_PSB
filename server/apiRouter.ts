@@ -1,5 +1,5 @@
 import express from 'express';
-import type { CriterionKey, DocumentChecklist } from '../src/types/spk';
+import type { CriterionKey, DocumentChecklist } from '../src/types/spk.js';
 import {
   type AuthenticatedRequest,
   hashPassword,
@@ -7,13 +7,13 @@ import {
   signSessionToken,
   verifyPassword,
   verifyTimingSafeString,
-} from './auth';
-import { getVerifiedPool, isDatabaseConfigured } from './db';
+} from './auth.js';
+import { getVerifiedPool, isDatabaseConfigured } from './db.js';
 import {
   AiConfigurationError,
   type ChatHistoryTurn,
   runDashboardReadOnlyChat,
-} from './aiChat';
+} from './aiChat.js';
 import {
   addCriterionInDb,
   addSubCriterionInDb,
@@ -31,7 +31,7 @@ import {
   updateSubCriterionInDb,
   upsertStaffUserInDb,
   upsertStudentInDb,
-} from './smartRepo';
+} from './smartRepo.js';
 
 function isValidCriterionKey(val: string): val is CriterionKey {
   return /^[a-z0-9_-]{1,16}$/i.test(val);

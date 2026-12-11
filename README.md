@@ -224,6 +224,11 @@ Untuk pengembangan **lokal**, selain variabel database MySQL, cukup isi:
 
 Format penomoran mengikuti *Semantic Versioning* (`MAJOR.MINOR.PATCH`).
 
+### `[1.3.2]` — 2026-12-11
+**Diperbaiki**
+- Memperbaiki import ESM pada entrypoint Vercel dan seluruh modul backend. Import relatif runtime sekarang memakai ekstensi `.js`, sehingga hasil bundel Node.js Vercel dapat menemukan `/var/task/server/apiRouter.js` dan endpoint `/api/*` tidak lagi gagal saat inisialisasi dengan `ERR_MODULE_NOT_FOUND`.
+- Menambahkan regression test `tests/vercel-esm-imports.test.ts` untuk menolak import relatif backend tanpa ekstensi `.js`.
+
 ### `[1.3.1]` — 2026-12-11
 **Diperbaiki**
 - Menormalkan `DATABASE_URL` Aiven yang keliru diawali `//` menjadi URI `mysql://` sebelum diparsing, sehingga koneksi MySQL dan chatbot Dashboard tidak berhenti pada `ERR_INVALID_URL`. Menambahkan regression test untuk URI Aiven dan mendokumentasikan format URI yang benar.

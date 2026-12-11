@@ -1,7 +1,7 @@
 import { type Content, type FunctionDeclaration, GoogleGenAI, Type } from '@google/genai';
 import type mysql from 'mysql2/promise';
-import { formatScheduleId, getNormalizedWeights } from '../src/utils/smart';
-import { fetchReadOnlyPsbState, type ReadOnlyPsbSnapshot } from './smartRepo';
+import { formatScheduleId, getNormalizedWeights } from '../src/utils/smart.js';
+import { fetchReadOnlyPsbState, type ReadOnlyPsbSnapshot } from './smartRepo.js';
 
 export interface ChatHistoryTurn {
   role: 'user' | 'model';
